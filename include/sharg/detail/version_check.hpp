@@ -16,6 +16,8 @@
 #include <iostream>
 #include <optional>
 #include <regex>
+#include <string>
+#include <unistd.h> // getpid
 
 #include <sharg/auxiliary.hpp>
 #include <sharg/detail/safe_filesystem_entry.hpp>
@@ -245,8 +247,11 @@ public:
         if (err)
             tmp_path = temp_directory_path(); // choose temp dir instead
 
-        // check if files can be written inside dir
-        path dummy = tmp_path / "dummy.txt";
+        // Check if files can be written inside dir.
+        // Concurrent processes share the directory. With a common file name, one process may remove the file of
+        // another, and the destructor of safe_filesystem_entry fails its assertion. Hence, the name contains the
+        // process ID.
+        path dummy = tmp_path / ("dummy_" + std::to_string(getpid()) + ".txt");
         std::ofstream file{dummy};
         sharg::detail::safe_filesystem_entry file_guard{dummy};
 
