@@ -17,6 +17,7 @@ sharg_test (format_ctd_test.cpp)
 sharg_test (format_cwl_test.cpp)
 sharg_test (safe_filesystem_entry_test.cpp)
 sharg_test (type_name_as_string_test.cpp)
+sharg_test (concurrent_processes_test.cpp)
 sharg_test (version_check_debug_test.cpp)
 sharg_test (version_check_release_test.cpp)
 

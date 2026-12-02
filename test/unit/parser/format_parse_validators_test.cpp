@@ -7,6 +7,8 @@
 #include <fstream>
 #include <iterator>
 #include <ranges>
+#include <string>
+#include <unistd.h> // getpid
 
 #include <sharg/parser.hpp>
 #include <sharg/test/file_access.hpp>
@@ -584,12 +586,12 @@ TEST_F(validator_test, outputdir_not_writable)
                                  std::filesystem::perm_options::add);
 }
 
-// The output_directory_validator checks the permissions by writing dummy.txt into the directory.
+// The output_directory_validator checks the permissions by writing dummy_<process ID>.txt into the directory.
 TEST_F(validator_test, outputdir_existing_dummy_file)
 {
     sharg::test::tmp_filename const tmp_name{"dir"};
     std::filesystem::path const & tmp_dir{tmp_name.get_path()};
-    std::filesystem::path const dummy_file{tmp_dir / "dummy.txt"};
+    std::filesystem::path const dummy_file{tmp_dir / ("dummy_" + std::to_string(getpid()) + ".txt")};
 
     std::filesystem::create_directory(tmp_dir);
     { // Open fstream to create files.

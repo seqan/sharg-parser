@@ -16,6 +16,8 @@
 #include <fstream>
 #include <ranges>
 #include <regex>
+#include <string>
+#include <unistd.h> // getpid
 
 #include <sharg/detail/safe_filesystem_entry.hpp>
 #include <sharg/detail/to_string.hpp>
@@ -924,21 +926,26 @@ public:
         // Make sure the created dir is deleted after we are done.
         std::error_code ec;
         std::filesystem::create_directory(dir, ec); // does nothing and is not treated as error if path already exists.
-        // if error code was set or if dummy.txt could not be created within the output dir, throw an error.
+        // if error code was set or if the dummy file could not be created within the output dir, throw an error.
         if (static_cast<bool>(ec))
             throw validation_error{"Cannot create directory: \"" + dir.string() + "\"!"};
+
+        // Concurrent processes may validate the same directory. With a common file name, one process may remove the
+        // file of another, and the destructor of safe_filesystem_entry fails its assertion. Hence, the name contains
+        // the process ID.
+        std::filesystem::path const dummy = dir / ("dummy_" + std::to_string(getpid()) + ".txt");
 
         try
         {
             if (!dir_exists)
             {
                 sharg::detail::safe_filesystem_entry dir_guard{dir};
-                validate_writeability(dir / "dummy.txt");
+                validate_writeability(dummy);
                 dir_guard.remove_all();
             }
             else
             {
-                validate_writeability(dir / "dummy.txt");
+                validate_writeability(dummy);
             }
         }
         // LCOV_EXCL_START
